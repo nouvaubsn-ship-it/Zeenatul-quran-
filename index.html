@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F5C4D"><title>Suivi de la pension</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--n:#0F5C4D;--k:#0F5C4D;--g:#2E9E5B;--r:#D64545;--a:#E0A100;--l:#F1F5F3;--c:#fff;--b:#dfe7e3;--s:#e3eae7;--t:#1F2A27;--m:#66726E}
+html[data-t=bleu]{--n:#1B4F9C;--k:#1B4F9C;--l:#F0F4FA;--b:#dbe3f0;--s:#e2e9f4;--t:#1c2635;--m:#64708a}
+html[data-t=violet]{--n:#5B3FB5;--k:#5B3FB5;--a:#F0B429;--l:#F5F2FB;--b:#e4def3;--s:#ebe6f6;--t:#241d36;--m:#7a7090}
+html[data-t=orange]{--n:#C2570C;--k:#C2570C;--a:#1F8A8A;--l:#FBF5EF;--b:#efe0d1;--s:#f3e8dc;--t:#2e2218;--m:#8a7765}
+html[data-t=sombre]{--n:#34507F;--k:#8FB4FF;--l:#121826;--c:#1c2536;--b:#2c3850;--s:#2a3550;--t:#e6ebf5;--m:#9aa6bd}
+html[data-t=noir]{--n:#333;--k:#E0A100;--l:#000;--c:#111;--b:#2a2a2a;--s:#222;--t:#eee;--m:#9a9a9a}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--l);color:var(--t);padding-bottom:72px}
+header{background:var(--n);color:#fff;padding:14px 16px;border-bottom:4px solid var(--a)}header h1{margin:0;font-size:18px}header small{opacity:.8}
+main{padding:12px}.card{background:var(--c);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid var(--b)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{background:var(--c);border-radius:10px;padding:12px;border-left:5px solid var(--k)}.k b{font-size:26px;display:block}.k span{color:var(--m);font-size:12px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--s) center/cover;flex:none}
+.grow{flex:1;min-width:0}.grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grow small{color:var(--m)}
+.bd{padding:3px 9px;border-radius:99px;color:#fff;font-size:11px;font-weight:700}.ok{background:var(--g)}.part{background:var(--a)}.no{background:var(--r)}
+.bar{height:9px;background:var(--s);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--b)}nav button{flex:1;border:0;background:0;padding:9px 0;font-size:12px;color:var(--m)}nav button.on{color:var(--k);font-weight:700;border-top:3px solid var(--a)}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;margin:4px 0 10px;background:var(--c);color:var(--t)}
+.bt{font:inherit;background:var(--n);color:#fff;border:0;border-radius:8px;padding:11px 14px;font-weight:700}.bt.g{background:var(--g)}.bt.r{background:var(--r)}.bt.w{background:var(--s);color:var(--t)}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}.tabs button{flex:1;padding:9px;border:0;border-radius:99px;background:var(--s);color:var(--t);font:inherit}.tabs .on{background:var(--n);color:#fff}.th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.th button{font:inherit;border:2px solid var(--b);background:var(--c);color:var(--t);border-radius:10px;padding:10px 4px}.th button.on{border-color:var(--a)}.th i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 4px;border:1px solid #8884}
+#md{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end}#md.on{display:flex}#mb{background:var(--c);color:var(--t);width:100%;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.donut{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:none}.donut div{width:72px;height:72px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:700;font-size:18px}
+#pr{display:none}@media print{body{background:#fff!important;color:#000!important}body>*{display:none!important}#pr{display:block!important}}
+</style></head><body>
+<header id="hd"></header>
+<div id="wn" style="display:none;background:var(--r);color:#fff;padding:8px 12px;font-size:13px">Le stockage du navigateur est indisponible : les données seront perdues à la fermeture. Faites une sauvegarde souvent.</div>
+<main id="mn"></main>
+<nav><button data-v="home" onclick="go('home')">🏠<br>Accueil</button><button data-v="stu" onclick="go('stu')">👥<br>Élèves</button><button data-v="cls" onclick="go('cls')">🏫<br>Classes</button><button data-v="arc" onclick="go('arc')">🗂️<br>Archives</button><button data-v="set" onclick="go('set')">⚙️<br>Plus</button></nav>
+<div id="ts" style="position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1F2A27;color:#fff;padding:10px 16px;border-radius:99px;display:none;font-size:14px;z-index:9"></div><div id="md"><div id="mb"></div></div><div id="pr"></div>
+<script>
+const td=()=>new Date().toISOString().slice(0,10),S0={school:"Zeenatul Quran Tilawati",cur:"₦",classes:[],students:[],arch:[],hist:[]},
+mig=d=>{d.sem=d.sem||{name:"Semestre 1",start:td()};d.hist=d.hist||[];d.arch=d.arch||[];d.lang=d.lang||"fr";return d},fresh=()=>mig(JSON.parse(JSON.stringify(S0)));
+const LG={en:{},ha:{}},PT=[[/^Suivi de la pension · (.+)$/,"School fee tracking · $1","Bin diddigin kuɗin makaranta · $1"],[/^(\d+) élève\(s\)$/,"$1 student(s)","ɗalibai $1"],[/^(\d+) élèves$/,"$1 students","ɗalibai $1"],[/^sur (.+) attendus$/,"out of $1 expected","daga cikin $1 da ake tsammani"],[/^sur (.+)$/,"of $1","daga $1"],[/^Commencé le (.+)$/,"Started on $1","An fara a $1"],[/^(.+) au (.+) · (\d+)\/(\d+) payés \((\d+) %\)$/,"$1 to $2 · $3/$4 paid ($5 %)","$1 zuwa $2 · $3/$4 sun biya ($5 %)"],[/^(\S+) au (\S+)$/,"$1 to $2","$1 zuwa $2"],[/^Élèves archivés \((\d+)\)$/,"Archived students ($1)","Ɗaliban da aka adana ($1)"],[/^(.+) · archivé le (.+)$/,"$1 · archived on $2","$1 · an adana a $2"],[/^Paiements : (.+) sur (.+)$/,"Payments: $1 of $2","Biyan kuɗi: $1 daga $2"],[/^Payer la totalité \((.+)\)$/,"Pay in full ($1)","Biya gaba ɗaya ($1)"],[/^(.*)Totalité$/,"$1Full payment","$1Gaba ɗaya"],[/^(.+) – Non payés \((.+)\)$/,"$1 – Unpaid ($2)","$1 – Marasa biya ($2)"]];
+`Accueil|Home|Gida
+Élèves|Students|Ɗalibai
+Classes|Classes|Azuzuwa
+Archives|Archives|Ma'ajiya
+Plus|More|Ƙari
+Le stockage du navigateur est indisponible : les données seront perdues à la fermeture. Faites une sauvegarde souvent.|Browser storage is unavailable: data will be lost when you close the app. Make backups often.|Ma'ajiyar burauza ba ta samuwa: za a rasa bayanai idan an rufe manhajar. Ka riƙa ajiyar bayanai akai-akai.
+Élèves inscrits|Enrolled students|Ɗalibai masu rajista
+Ont payé|Have paid|Sun biya
+N'ont pas payé|Have not paid|Ba su biya ba
+Taux de paiement|Payment rate|Kason biya
+Encaissé|Collected|Kuɗin da aka karɓa
+Par classe|By class|Kowane aji
+Commencez par ajouter une classe dans l'onglet Classes.|Start by adding a class in the Classes tab.|Fara da ƙara aji a shafin Azuzuwa.
+Voir les non-payés|View unpaid students|Duba marasa biya
+Ajouter un élève|Add a student|Ƙara ɗalibi
+Rechercher un élève|Search for a student|Nemo ɗalibi
+Toutes les classes|All classes|Duka azuzuwan
+Tous|All|Duka
+Payés|Paid|Masu biya
+Non payés|Unpaid|Marasa biya
+Aucun élève trouvé.|No student found.|Ba a sami ɗalibi ba.
+PAYÉ|PAID|YA BIYA
+PARTIEL|PARTIAL|KASHI
+NON PAYÉ|UNPAID|BAI BIYA
+Payer|Pay|Biya
+Ajouter une classe|Add a class|Ƙara aji
+Nom de la classe|Class name|Sunan aji
+Pension par élève|Fee per student|Kuɗin kowane ɗalibi
+Ajouter la classe|Add the class|Ƙara ajin
+Classes et pension par élève|Classes and fee per student|Azuzuwa da kuɗin kowane ɗalibi
+Aucune classe pour le moment.|No classes yet.|Babu aji tukuna.
+Semestre en cours|Current semester|Zangon karatu na yanzu
+Nouveau semestre|New semester|Sabon zangon karatu
+Historique des semestres|Semester history|Tarihin zangunan karatu
+Aucun semestre terminé pour le moment.|No completed semester yet.|Babu zangon karatu da ya ƙare tukuna.
+Restaurer|Restore|Maido
+Aucun élève archivé.|No archived students.|Babu ɗalibin da aka adana.
+Réglages|Settings|Saituna
+École|School|Makaranta
+Nom du semestre en cours|Name of the current semester|Sunan zangon karatu na yanzu
+Monnaie|Currency|Kuɗi (alama)
+Langue|Language|Harshe
+Apparence|Appearance|Kamanni
+Vert|Green|Kore
+Bleu|Blue|Shuɗi
+Violet|Purple|Shunayya
+Orange|Orange|Lemu
+Sombre|Dark|Duhu
+Noir|Black|Baƙi
+Données|Data|Bayanai
+Faites une sauvegarde régulièrement et envoyez le fichier par WhatsApp. Elle sert aussi à copier les données sur un autre téléphone.|Make a backup regularly and send the file by WhatsApp. It also lets you copy the data to another phone.|Ka riƙa yin ajiyar bayanai akai-akai ka aika fayil ɗin ta WhatsApp. Hakan yana ba ka damar kwafar bayanai zuwa wata waya.
+Sauvegarder les données|Back up the data|Ajiye bayanai
+Restaurer une sauvegarde|Restore a backup|Maido da ajiyar bayanai
+Exporter les non-payés (Excel)|Export unpaid list (Excel)|Fitar da marasa biya (Excel)
+Imprimer ou enregistrer en PDF|Print or save as PDF|Buga ko ajiye a PDF
+Installer l'application sur ce téléphone|Install the app on this phone|Shigar da manhajar a wannan wayar
+Fiche élève|Student record|Bayanin ɗalibi
+Nouvel élève|New student|Sabon ɗalibi
+Prendre ou choisir une photo|Take or choose a photo|Ɗauki ko zaɓi hoto
+Nom de l'élève|Student name|Sunan ɗalibi
+Enregistrer l'élève|Save student|Ajiye ɗalibi
+Aucun paiement enregistré.|No payment recorded.|Ba a rubuta biyan kuɗi ba.
+Pension entièrement payée|Fee fully paid|An biya kuɗin gaba ɗaya
+Paiement partiel : entrez le montant|Partial payment: enter the amount|Biyan kashi: shigar da adadi
+Montant payé|Amount paid|Adadin da aka biya
+Référence du reçu (facultatif)|Receipt reference (optional)|Lambar rasit (ba dole ba)
+Enregistrer ce montant|Save this amount|Ajiye wannan adadi
+Archiver l'élève|Archive student|Ajiye ɗalibi a ma'ajiya
+Fermer|Close|Rufe
+Encaissé :|Collected:|Kuɗin da aka karɓa:
+Exporter en Excel|Export to Excel|Fitar a Excel
+Supprimer de l'historique|Delete from history|Share daga tarihi
+Classe|Class|Aji
+Élève|Student|Ɗalibi
+Payé|Paid|An biya
+Reste|Remaining|Saura
+Cette classe contient des élèves. Déplacez-les ou supprimez-les d'abord.|This class contains students. Move or delete them first.|Wannan aji yana ɗauke da ɗalibai. Da farko ka mayar da su ko ka share su.
+Supprimer cette classe ?|Delete this class?|A share wannan ajin?
+Ce fichier n'est pas une sauvegarde valide.|This file is not a valid backup.|Wannan fayil ba ingantaccen ajiyar bayanai ba ne.
+Données restaurées.|Data restored.|An maido da bayanai.
+Entrez le nom de l'élève.|Enter the student's name.|Shigar da sunan ɗalibi.
+Entrez le montant payé.|Enter the amount paid.|Shigar da adadin da aka biya.
+Ajoutez d'abord une classe dans l'onglet Classes.|First add a class in the Classes tab.|Da farko ƙara aji a shafin Azuzuwa.
+Supprimer ce semestre de l'historique ? Action définitive.|Delete this semester from the history? This cannot be undone.|A share wannan zangon karatu daga tarihi? Ba za a iya dawo da shi ba.
+Archiver cet élève ? Il disparaît de la liste mais pourra être restauré dans l'onglet Archives.|Archive this student? He or she disappears from the list but can be restored from the Archives tab.|A ajiye wannan ɗalibi a ma'ajiya? Zai ɓace daga jerin amma za a iya maido shi daga shafin Ma'ajiya.
+Supprimer définitivement cet élève ? Action irréversible.|Permanently delete this student? This cannot be undone.|A share wannan ɗalibi har abada? Ba za a iya dawo da shi ba.
+Nom du nouveau semestre :|Name of the new semester:|Sunan sabon zangon karatu:
+Le semestre « {0} » sera enregistré dans l'historique et tous les paiements repartiront à zéro pour « {1} ». Continuer ?|The semester "{0}" will be saved in the history and all payments will restart from zero for "{1}". Continue?|Za a ajiye zangon karatu "{0}" a tarihi, kuma duk biyan kuɗi zai koma sifili don "{1}". A ci gaba?
+Les paiements du semestre « {0} » ne sont pas repris dans le semestre en cours.|The payments of the semester "{0}" are not carried over to the current semester.|Ba a ɗauki biyan kuɗin zangon karatu "{0}" zuwa zangon yanzu ba.
+Enregistrer le paiement total de {0} : {1} ?|Record the full payment of {0}: {1}?|A rubuta cikakken biyan kuɗin {0}: {1}?
+Paiement total enregistré|Full payment recorded|An rubuta cikakken biya
+Paiement enregistré|Payment recorded|An rubuta biyan kuɗi
+Élève archivé|Student archived|An ajiye ɗalibi a ma'ajiya
+Élève restauré|Student restored|An maido da ɗalibi
+Nouveau semestre commencé|New semester started|An fara sabon zangon karatu
+Afficher le montant total attendu|Show the total expected amount|Nuna jimillar kuɗin da ake tsammani`.split("\n").forEach(l=>{const a=l.split("|");LG.en[a[0]]=a[1];LG.ha[a[0]]=a[2]});
+function T(s){const l=D.lang;return l&&l!="fr"&&LG[l][s]||s}
+function FT(s,...a){let r=T(s);a.forEach((v,i)=>r=r.split("{"+i+"}").join(v));return r}
+function t1(s){const l=D.lang;if(!l||l=="fr")return s;if(LG[l][s])return LG[l][s];for(const p of PT)if(p[0].test(s))return s.replace(p[0],p[l=="en"?1:2]);return s}
+function tdom(r){if(!r||(D.lang||"fr")=="fr")return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(n=>{const t=n.nodeValue.trim();if(t){const x=t1(t);if(x!==t)n.nodeValue=n.nodeValue.replace(t,()=>x)}});r.querySelectorAll("[placeholder]").forEach(e=>e.placeholder=t1(e.placeholder))}
+function trAll(){["#hd","#wn","#mn","nav"].forEach(s=>tdom($(s)))}
+function setL(k){D.lang=k;save();render()}
+function tg(){D.hx=!D.hx;save();render()}
+let D=fresh(),store="idb",V="home",F="all",Q="",C="",tp=null;
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9),
+esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
+cl=i=>D.classes.find(c=>c.id==i)||{name:"?",fee:0},paid=s=>s.pays.reduce((a,p)=>a+p.amt,0),
+st=s=>{const p=paid(s),d=cl(s.cid).fee;return p>0&&p>=d?"ok":p>0?"part":"no"},
+fm=n=>D.cur+" "+Math.round(n).toLocaleString(D.lang=="fr"?"fr-FR":"en-NG"),lab={ok:"PAYÉ",part:"PARTIEL",no:"NON PAYÉ"},
+av=s=>`<div class="av" style="background-image:url(${s.photo||""})"></div>`;
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open("pension",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>no()}catch(e){no(e)}})}
+async function load(){try{const d=await idb();return await new Promise((ok,no)=>{const q=d.transaction("kv").objectStore("kv").get("db");q.onsuccess=()=>ok(q.result);q.onerror=()=>no()})}catch(e){store="mem";return null}}
+async function save(){if(store!="idb")return;try{const d=await idb();d.transaction("kv","readwrite").objectStore("kv").put(D,"db")}catch(e){store="mem";render()}}
+function go(v){V=v;render()}
+function render(){document.documentElement.dataset.t=D.theme||"vert";const mt=document.querySelector("meta[name=theme-color]");if(mt)mt.content=getComputedStyle(document.documentElement).getPropertyValue("--n").trim();$("#hd").innerHTML=`<h1>${esc(D.school)}</h1><small>Suivi de la pension · ${esc(D.sem.name)}</small>`;
+$("nav").innerHTML=[["home","🏠","Accueil"],["stu","👥","Élèves"],["cls","🏫","Classes"],["arc","🗂️","Archives"],["set","⚙️","Plus"]].map(a=>`<button data-v="${a[0]}" class="${V==a[0]?"on":""}" onclick="go('${a[0]}')">${a[1]}<br>${a[2]}</button>`).join("");
+$("#wn").textContent="Le stockage du navigateur est indisponible : les données seront perdues à la fermeture. Faites une sauvegarde souvent.";$("#wn").style.display=store=="idb"?"none":"block";$("#mn").innerHTML={home:vHome,stu:vStu,cls:vCls,arc:vArc,set:vSet}[V]();trAll();document.documentElement.lang=D.lang||"fr"}
+function vHome(){const S=D.students,n=S.length,o=S.filter(s=>st(s)=="ok").length,pc=n?Math.round(o*100/n):0,got=S.reduce((a,s)=>a+paid(s),0),due=S.reduce((a,s)=>a+cl(s.cid).fee,0);
+return `<div class="kpis"><div class="k"><b>${n}</b><span>Élèves inscrits</span></div><div class="k" style="border-color:var(--g)"><b>${o}</b><span>Ont payé</span></div><div class="k" style="border-color:var(--r)"><b>${n-o}</b><span>N'ont pas payé</span></div><div class="k" style="border-color:var(--a)"><b>${pc} %</b><span>Taux de paiement</span></div></div>
+<div class="card" style="display:flex;gap:16px;align-items:center;margin-top:12px"><div class="donut" style="background:conic-gradient(var(--g) 0 ${pc}%,var(--r) 0)"><div>${pc}%</div></div><div><b>Encaissé</b><br>${fm(got)}<br><small>sur ${D.hx?"•••••":fm(due)} attendus</small> <button class="bt w" style="padding:2px 8px;font-size:12px" onclick="tg()">${D.hx?"👁":"🙈"}</button></div></div>
+<div class="card"><b>Par classe</b>${D.classes.map(c=>{const l=S.filter(s=>s.cid==c.id),k=l.filter(s=>st(s)=="ok").length,p=l.length?Math.round(k*100/l.length):0;return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${esc(c.name)}</span><span>${k}/${l.length} · ${p} %</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join("")||"<p>Commencez par ajouter une classe dans l'onglet Classes.</p>"}</div>
+<button class="bt r" style="width:100%" onclick="F='no';go('stu')">Voir les non-payés</button>`}
+function lst(){const q=Q.toLowerCase();return D.students.filter(s=>(!C||s.cid==C)&&(F=="all"||(F=="ok"?st(s)=="ok":st(s)!="ok"))&&s.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name))}
+function rows(L){return `<small>${L.length} élève(s)</small>`+(L.map(s=>`<div class="row" onclick="openS('${s.id}')">${av(s)}<div class="grow"><b>${esc(s.name)}</b><small>${esc(cl(s.cid).name)} · ${fm(paid(s))}</small></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="bd ${st(s)}">${lab[st(s)]}</span>${st(s)!="ok"?`<button class="bt g" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();qp('${s.id}')">Payer</button>`:""}</div></div>`).join("")||"<p>Aucun élève trouvé.</p>")}
+function rl(){$("#ls").innerHTML=rows(lst());tdom($("#ls"))}
+function vStu(){return `<button class="bt g" style="width:100%;margin-bottom:10px" onclick="openS()">Ajouter un élève</button>
+<input placeholder="Rechercher un élève" value="${esc(Q)}" oninput="Q=this.value;rl()">
+<select onchange="C=this.value;render()"><option value="">Toutes les classes</option>${D.classes.map(c=>`<option value="${c.id}" ${C==c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+<div class="tabs">${[["all","Tous"],["ok","Payés"],["no","Non payés"]].map(t=>`<button class="${F==t[0]?"on":""}" onclick="F='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
+<div class="card" id="ls">${rows(lst())}</div>`}
+function vCls(){return `<div class="card"><b>Ajouter une classe</b><input id="cn" placeholder="Nom de la classe"><input id="cf" type="number" placeholder="Pension par élève"><button class="bt g" onclick="addC()">Ajouter la classe</button></div>
+<div class="card"><b>Classes et pension par élève</b>${D.classes.map(c=>`<div class="row"><div class="grow"><b>${esc(c.name)}</b><small>${D.students.filter(s=>s.cid==c.id).length} élèves</small></div><input style="width:110px;margin:0" type="number" value="${c.fee}" onchange="setFee('${c.id}',this.value)"><button class="bt r" onclick="delC('${c.id}')">×</button></div>`).join("")||"<p>Aucune classe pour le moment.</p>"}</div>`}
+function addC(){const n=$("#cn").value.trim();if(!n)return;D.classes.push({id:uid(),name:n,fee:+$("#cf").value||0});save();render()}
+function setFee(i,v){cl(i).fee=+v||0;save()}
+function delC(i){if(D.students.some(s=>s.cid==i))return alert(T("Cette classe contient des élèves. Déplacez-les ou supprimez-les d'abord."));if(confirm(T("Supprimer cette classe ?"))){D.classes=D.classes.filter(c=>c.id!=i);save();render()}}
+function vSet(){return (window.IP?`<div class="card"><button class="bt g" style="width:100%" onclick="IP.prompt();IP=null;render()">Installer l'application sur ce téléphone</button></div>`:"")+`<div class="card"><b>Réglages</b><p><small>École</small></p><input value="${esc(D.school)}" onchange="D.school=this.value;save();render()"><p><small>Nom du semestre en cours</small></p><input value="${esc(D.sem.name)}" onchange="D.sem.name=this.value;save();render()"><p><small>Monnaie</small></p><input value="${esc(D.cur)}" onchange="D.cur=this.value;save()"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:auto;margin:0" ${D.hx?"":"checked"} onchange="tg()"> Afficher le montant total attendu</label></div>
+<div class="card"><b>Langue</b><div class="th">${[["fr","Français"],["en","English"],["ha","Hausa"]].map(l=>`<button class="${(D.lang||"fr")==l[0]?"on":""}" onclick="setL('${l[0]}')">${l[1]}</button>`).join("")}</div></div>
+<div class="card"><b>Apparence</b><div class="th">${[["vert","Vert","#0F5C4D"],["bleu","Bleu","#1B4F9C"],["violet","Violet","#5B3FB5"],["orange","Orange","#C2570C"],["sombre","Sombre","#2A3B5C"],["noir","Noir","#000"]].map(t=>`<button class="${(D.theme||"vert")==t[0]?"on":""}" onclick="setT('${t[0]}')"><i style="background:${t[2]}"></i>${t[1]}</button>`).join("")}</div></div>
+<div class="card"><b>Données</b><p><small>Faites une sauvegarde régulièrement et envoyez le fichier par WhatsApp. Elle sert aussi à copier les données sur un autre téléphone.</small></p>
+<button class="bt" style="width:100%;margin-bottom:8px" onclick="bk()">Sauvegarder les données</button>
+<label class="bt w" style="display:block;text-align:center;margin-bottom:8px">Restaurer une sauvegarde<input type="file" accept=".json,application/json" hidden onchange="rs(this.files[0])"></label>
+<button class="bt w" style="width:100%;margin-bottom:8px" onclick="csv()">Exporter les non-payés (Excel)</button>
+<button class="bt w" style="width:100%;margin-bottom:8px" onclick="pr()">Imprimer ou enregistrer en PDF</button>
+</div>`}
+function setT(k){D.theme=k;save();render()}
+function dl(n,t,m){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+function bk(){dl("sauvegarde-pension-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(D),"application/json")}
+function rs(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.students)throw 0;D=mig(d);save();go("home");alert(T("Données restaurées."))}catch(e){alert(T("Ce fichier n'est pas une sauvegarde valide."))}})}
+function unp(){return D.students.filter(s=>st(s)!="ok").sort((a,b)=>cl(a.cid).name.localeCompare(cl(b.cid).name)||a.name.localeCompare(b.name))}
+function csv(){dl("non-payes.csv","\ufeff"+[T("Classe"),T("Élève"),T("Payé"),T("Reste")].join(";")+"\n"+unp().map(s=>[cl(s.cid).name,s.name,paid(s),cl(s.cid).fee-paid(s)].join(";")).join("\n"),"text/csv")}
+function pr(){$("#pr").innerHTML=`<h2>${esc(D.school)} – Non payés (${esc(D.sem.name)})</h2><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>Classe</th><th>Élève</th><th>Payé</th><th>Reste</th></tr>${unp().map(s=>`<tr><td>${esc(cl(s.cid).name)}</td><td>${esc(s.name)}</td><td>${fm(paid(s))}</td><td>${fm(cl(s.cid).fee-paid(s))}</td></tr>`).join("")}</table>`;tdom($("#pr"));window.print()}
+function pic(f){return new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.src=URL.createObjectURL(f)})}
+function gp(f){if(f)pic(f).then(d=>{tp=d;$("#ph").style.backgroundImage=`url(${d})`})}
+function cm(){$("#md").classList.remove("on")}
+function openS(id){if(!D.classes.length)return alert(T("Ajoutez d'abord une classe dans l'onglet Classes."));const s=id?D.students.find(x=>x.id==id):null;tp=s?s.photo:null;
+$("#mb").innerHTML=`<h3>${s?"Fiche élève":"Nouvel élève"}</h3><div style="text-align:center"><div class="av" id="ph" style="width:84px;height:84px;margin:auto;background-image:url(${tp||""})"></div><label class="bt w" style="display:inline-block;margin:8px 0">Prendre ou choisir une photo<input type="file" accept="image/*" hidden onchange="gp(this.files[0])"></label></div>
+<input id="sn" placeholder="Nom de l'élève" value="${s?esc(s.name):""}"><select id="sc">${D.classes.map(c=>`<option value="${c.id}" ${s&&s.cid==c.id?"selected":""}>${esc(c.name)} (${fm(c.fee)})</option>`).join("")}</select>
+<button class="bt g" style="width:100%" onclick="saveS('${id||""}')">Enregistrer l'élève</button>`+(s?`<h4>Paiements : ${fm(paid(s))} sur ${fm(cl(s.cid).fee)}</h4>${s.pays.map(p=>`<div class="row"><div class="grow"><b>${fm(p.amt)}</b><small>${p.date} ${esc(p.ref||"")}</small></div><button class="bt r" onclick="delP('${s.id}','${p.id}')">×</button></div>`).join("")||"<p><small>Aucun paiement enregistré.</small></p>"}
+${cl(s.cid).fee>paid(s)?`<button class="bt g" style="width:100%;margin:6px 0 12px" onclick="payAll('${s.id}')">Payer la totalité (${fm(cl(s.cid).fee-paid(s))})</button>`:cl(s.cid).fee>0?`<p style="color:var(--g)"><b>Pension entièrement payée</b></p>`:""}<p><small>Paiement partiel : entrez le montant</small></p><input id="pa" type="number" placeholder="Montant payé"><input id="pd" type="date" value="${td()}"><input id="pf" placeholder="Référence du reçu (facultatif)"><button class="bt" style="width:100%" onclick="addP('${s.id}')">Enregistrer ce montant</button>
+<button class="bt r" style="width:100%;margin-top:14px" onclick="delS('${s.id}')">Archiver l'élève</button>`:"")+`<button class="bt w" style="width:100%;margin-top:10px" onclick="cm()">Fermer</button>`;tdom($("#mb"));$("#md").classList.add("on")}
+function saveS(id){const n=$("#sn").value.trim();if(!n)return alert(T("Entrez le nom de l'élève."));const c=$("#sc").value;
+if(id){const s=D.students.find(x=>x.id==id);s.name=n;s.cid=c;s.photo=tp}else D.students.push({id:uid(),name:n,cid:c,photo:tp,pays:[]});save();cm();render()}
+function addP(id){const a=+$("#pa").value;if(!a)return alert(T("Entrez le montant payé."));D.students.find(x=>x.id==id).pays.push({id:uid(),date:$("#pd").value,amt:a,ref:$("#pf").value.trim()});save();openS(id);render()}
+function delP(i,p){const s=D.students.find(x=>x.id==i);s.pays=s.pays.filter(x=>x.id!=p);save();openS(i);render()}
+function toast(m){const t=$("#ts");t.textContent=T(m);t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2200)}
+function full(id){const s=D.students.find(x=>x.id==id),r=cl(s.cid).fee-paid(s);if(r<=0)return false;s.pays.push({id:uid(),date:td(),amt:r,ref:"Totalité"});save();return true}
+function payAll(id){if(full(id)){toast("Paiement total enregistré");openS(id);render()}}
+function qp(id){const s=D.students.find(x=>x.id==id);if(confirm(FT("Enregistrer le paiement total de {0} : {1} ?",s.name,fm(cl(s.cid).fee-paid(s))))){full(id);toast("Paiement enregistré");render()}}
+function delS(i){if(confirm(T("Archiver cet élève ? Il disparaît de la liste mais pourra être restauré dans l'onglet Archives."))){const s=D.students.find(x=>x.id==i),c=cl(s.cid);D.arch.unshift(Object.assign({},s,{cname:c.name,cfee:c.fee,at:td(),sem:D.sem.name}));D.students=D.students.filter(x=>x.id!=i);save();cm();render();toast("Élève archivé")}}
+function restS(i){const a=D.arch.find(x=>x.id==i),s=Object.assign({},a);if(!D.classes.some(c=>c.id==a.cid))D.classes.push({id:a.cid,name:a.cname,fee:a.cfee});if(a.sem&&a.sem!==D.sem.name){s.pays=[];alert(FT("Les paiements du semestre « {0} » ne sont pas repris dans le semestre en cours.",a.sem))}["cname","cfee","at","sem"].forEach(k=>delete s[k]);D.students.push(s);D.arch=D.arch.filter(x=>x.id!=i);save();render();toast("Élève restauré")}
+function purge(i){if(confirm(T("Supprimer définitivement cet élève ? Action irréversible."))){D.arch=D.arch.filter(x=>x.id!=i);save();render()}}
+function hs(h){const n=h.rows.length,o=h.rows.filter(r=>r.paid>0&&r.paid>=r.fee).length;return{n,o,pc:n?Math.round(o*100/n):0,got:h.rows.reduce((a,r)=>a+r.paid,0),due:h.rows.reduce((a,r)=>a+r.fee,0)}}
+function rst(r){return r.paid>0&&r.paid>=r.fee?"ok":r.paid>0?"part":"no"}
+function vArc(){return `<div class="card"><b>Semestre en cours</b><p style="margin:6px 0 10px">${esc(D.sem.name)}<br><small>Commencé le ${D.sem.start}</small></p><button class="bt" style="width:100%" onclick="newSem()">Nouveau semestre</button></div>
+<div class="card"><b>Historique des semestres</b>${D.hist.map(h=>{const x=hs(h);return `<div class="row" onclick="openH('${h.id}')"><div class="grow"><b>${esc(h.name)}</b><small>${h.start} au ${h.end} · ${x.o}/${x.n} payés (${x.pc} %)</small></div><span>›</span></div>`}).join("")||"<p><small>Aucun semestre terminé pour le moment.</small></p>"}</div>
+<div class="card"><b>Élèves archivés (${D.arch.length})</b>${D.arch.map(a=>`<div class="row">${av(a)}<div class="grow"><b>${esc(a.name)}</b><small>${esc(a.cname)} · archivé le ${a.at}</small></div><button class="bt g" style="padding:7px 10px;font-size:12px" onclick="restS('${a.id}')">Restaurer</button><button class="bt r" style="padding:7px 10px" onclick="purge('${a.id}')">×</button></div>`).join("")||"<p><small>Aucun élève archivé.</small></p>"}</div>`}
+function newSem(){const m=D.sem.name.match(/\d+/),nm=prompt(T("Nom du nouveau semestre :"),m?D.sem.name.replace(/\d+/,+m[0]+1):T("Nouveau semestre"));if(!nm||!nm.trim())return;
+if(!confirm(FT("Le semestre « {0} » sera enregistré dans l'historique et tous les paiements repartiront à zéro pour « {1} ». Continuer ?",D.sem.name,nm.trim())))return;
+D.hist.unshift({id:uid(),name:D.sem.name,start:D.sem.start,end:td(),rows:D.students.map(s=>({n:s.name,c:cl(s.cid).name,fee:cl(s.cid).fee,paid:paid(s)}))});
+D.students.forEach(s=>s.pays=[]);D.sem={name:nm.trim(),start:td()};save();render();toast("Nouveau semestre commencé")}
+function openH(id){const h=D.hist.find(x=>x.id==id),x=hs(h);
+$("#mb").innerHTML=`<h3>${esc(h.name)}</h3><p><small>${h.start} au ${h.end}</small></p><div class="kpis"><div class="k" style="border-color:var(--g)"><b>${x.o}/${x.n}</b><span>Ont payé</span></div><div class="k" style="border-color:var(--a)"><b>${x.pc} %</b><span>Taux de paiement</span></div></div><p>Encaissé : <b>${fm(x.got)}</b> sur ${D.hx?"•••••":fm(x.due)}</p>${h.rows.slice().sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n)).map(r=>`<div class="row"><div class="grow"><b>${esc(r.n)}</b><small>${esc(r.c)} · ${fm(r.paid)}</small></div><span class="bd ${rst(r)}">${lab[rst(r)]}</span></div>`).join("")}
+<button class="bt w" style="width:100%;margin-top:12px" onclick="csvH('${h.id}')">Exporter en Excel</button><button class="bt r" style="width:100%;margin-top:8px" onclick="delH('${h.id}')">Supprimer de l'historique</button><button class="bt w" style="width:100%;margin-top:8px" onclick="cm()">Fermer</button>`;tdom($("#mb"));$("#md").classList.add("on")}
+function csvH(id){const h=D.hist.find(x=>x.id==id);dl("semestre-"+h.name.replace(/\W+/g,"-")+".csv","\ufeffClasse;Élève;Payé;Pension\n"+h.rows.map(r=>[r.c,r.n,r.paid,r.fee].join(";")).join("\n"),"text/csv")}
+function delH(id){if(confirm(T("Supprimer ce semestre de l'historique ? Action définitive."))){D.hist=D.hist.filter(x=>x.id!=id);save();cm();render()}}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.IP=e;if(V=="set")render()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+(async()=>{const d=await load();if(d)D=mig(d);render()})();
+</script></body></html>
